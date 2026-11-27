@@ -4,7 +4,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/install.sh | sh
 #
 #   ./install.sh             install, or update everything to the latest
-#   ./install.sh --restore   undo the last install
+#   ./install.sh --restore   undo it (every install, back to how Herdr was before)
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || pwd)
 

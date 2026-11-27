@@ -7,7 +7,8 @@ themes, and the mods it uses.
 
 ## Install
 
-You need the Herdr desktop app (opened at least once), `python3` and `curl`. Then:
+You need the Herdr desktop app (opened at least once), `python3` and `curl`. For the Chrome pane
+you also need `git` and Node 22 or newer; without them everything else still installs. Then:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/install.sh | sh
@@ -18,10 +19,22 @@ If Herdr is open, it switches to the cockpit layout straight away. Otherwise ope
 
 Run the same command again to update every mod to its latest version.
 
+### The Chrome pane: two more steps
+
+1. If the installer says *Add ~/.local/bin to your PATH*, add it in your shell's startup file
+   (`export PATH="$HOME/.local/bin:$PATH"` in `~/.zshrc`) and open a new terminal.
+2. In Chrome, open `chrome://inspect/#remote-debugging` and switch it on. The first time the
+   pane connects, Chrome asks you to allow it.
+
+Then ask an agent to open a page in the browser pane, or run `chrome-pane --pane example.com`
+yourself. Read its [security notes](https://github.com/jeffarese/chrome-pane/blob/main/SECURITY.md)
+first: whoever drives the pane drives your signed-in Chrome.
+
 ### Undo
 
 Everything the installer replaces is copied first to `~/.config/herdr-cockpit-backups/<time>/`.
-To put things back as they were before the last install:
+To put Herdr back as it was before you first installed this (it also removes the Chrome pane's
+clone, its `chrome-pane` link and its agent skill):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/install.sh | sh -s -- --restore
@@ -42,8 +55,13 @@ curl -fsSL https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/instal
 | [Mod hub](https://github.com/jeffarese/herdr-mod-hub) | Browse the gallery, read a mod's code before installing it, manage your mods |
 | [Outside](https://github.com/jeffarese/herdr-outside) | The agents and terminals herdr-core runs outside your spaces |
 | [Spotify](https://github.com/jeffarese/herdr-spotify) | A player window and a now-playing chip (macOS) |
+| [Chrome pane](https://github.com/jeffarese/chrome-pane) | Your own signed-in Chrome in a pane, beside the agent that opened it; agents read and drive it with `chrome-pane` commands. Also the pane header (back, forward, reload, address) and a list of Chrome's tabs |
 
-**Layout** `cockpit`: sessions on the left, a borderless terminal area, a Files / Changes
+The Chrome pane is a program, not just a mod: it is cloned to `~/.local/share/herdr-cockpit/chrome-pane`
+and its own installer links `~/.local/bin/chrome-pane` and gives Claude Code and Codex its skill
+(in `~/.claude/skills`, `~/.agents/skills` and `~/.codex/skills`).
+
+**Layout** `cockpit`: sessions on the left, a borderless terminal area whose pane headers draw Chrome's controls on Chrome panes, a Files / Changes
 panel (⇧⌘E), pull requests and stats on the right, toasts in the bottom-right corner, and the
 *Neon Arcade* theme in dark mode.
 
@@ -80,5 +98,6 @@ python3 scripts/export.py
 
 It copies the layout, keys and themes, and leaves out what only works on my machines: blocks
 and keys of mods not listed in [`mods.json`](mods.json) (Herdr's own mods are kept), and props
-that name my own things. To share another mod, add it to `mods.json` (its repository needs the
+that name my own things. My private pane header becomes chrome-pane's, which draws Herdr's own
+header on every other pane. To share another mod, add it to `mods.json` (its repository needs the
 mod at `mods/<name>/` on `main`) and export again.

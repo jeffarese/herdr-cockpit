@@ -25,6 +25,9 @@ LAYOUT = "cockpit"
 # Props that name the owner's own things; the mods fall back to sensible defaults without them.
 PERSONAL_PROPS = {"github-prs": {"repo"}}
 EXTRA_KEYS = {"cmd-alt-p": "mod.open:spotify"}
+# Mods of the owner's that a shared mod stands in for: chrome-pane's header draws Herdr's own
+# header for every pane that isn't Chrome, so it replaces the private pane-head.
+STAND_INS = {"pane-head": "chrome-pane"}
 
 
 def load(path):
@@ -38,7 +41,9 @@ def write(path, value):
 
 def allowed_mods():
     builtin = {k for k in load(APP_HOME / "installed.json") if not k.startswith("layout:")}
-    shared = {m["name"] for m in load(ROOT / "mods.json")["mods"]}
+    manifest = load(ROOT / "mods.json")
+    shared = {m["name"] for m in manifest["mods"]}
+    shared |= {mod for tool in manifest.get("tools", []) for mod in tool["mods"]}
     return builtin | shared
 
 
@@ -59,7 +64,9 @@ def clean_node(node, ok, dropped):
     pane = content.get("pane") if isinstance(content, dict) else None
     if isinstance(pane, dict) and isinstance(pane.get("header"), dict):
         hmod = mod_of(pane["header"].get("content"))
-        if hmod and hmod not in ok:
+        if hmod in STAND_INS and STAND_INS[hmod] in ok:
+            pane["header"]["content"]["mod"] = STAND_INS[hmod]
+        elif hmod and hmod not in ok:
             dropped.add(hmod)
             del pane["header"]
     if "children" in node:

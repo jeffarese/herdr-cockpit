@@ -69,6 +69,14 @@
               "content": {
                 "tab": "active",
                 "pane": {
+                  "header": {
+                    "content": {
+                      "mod": "chrome-pane"
+                    },
+                    "reveal": "always",
+                    "height": 30,
+                    "position": "top"
+                  },
                   "background": "background",
                   "radius": 0,
                   "gap": 1,

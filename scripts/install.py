@@ -2,7 +2,10 @@
 """Install the cockpit setup into the Herdr app, or undo the last install.
 
     install.py             fetch every mod in mods.json, add the layout, keys and themes, switch to it
-    install.py --restore   put back what the last install replaced and remove what it added
+    install.py --restore   undo every install: put back what they replaced, remove what they added
+
+Tools in mods.json (chrome-pane) are cloned into ~/.local/share/herdr-cockpit/<name> and set up
+by their own install.sh, which also links them into ~/.local/bin and gives agents their skill.
 
 Each mod comes from the main branch of its own repository, so running this again updates them.
 Everything it replaces is kept first in ~/.config/herdr-cockpit-backups/<time>/.
@@ -23,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 APP_HOME = Path(os.environ.get("HERDR_APP_HOME", Path.home() / ".config/herdr-app"))
 BACKUPS = Path(os.environ.get("HERDR_COCKPIT_BACKUPS", Path.home() / ".config/herdr-cockpit-backups"))
 LAYOUT = "cockpit"
+TOOLS = Path(os.environ.get("HERDR_COCKPIT_TOOLS", Path.home() / ".local/share/herdr-cockpit"))
 
 
 def say(msg):
@@ -43,7 +47,7 @@ class Backup:
 
     def __init__(self):
         self.dir = BACKUPS / time.strftime("%Y%m%d-%H%M%S")
-        self.log = {"replaced": [], "created": []}
+        self.log = {"replaced": [], "created": [], "tools": []}
 
     def before_write(self, path):
         rel = path.relative_to(APP_HOME).as_posix()
@@ -94,6 +98,46 @@ def install_mod(mod, backup):
     say(f"  ✓ {name:<14} {mod.get('what', repo)}")
 
 
+def node_major():
+    node = shutil.which("node")
+    if not node:
+        return 0
+    out = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip()
+    try:
+        return int(out.lstrip("v").split(".")[0])
+    except ValueError:
+        return 0
+
+
+def install_tool(tool, backup):
+    """A program with its own installer: kept as a clone, which its installer links into PATH."""
+    name, repo = tool["name"], tool["repo"]
+    if node_major() < 22:
+        say(f"  ! {name:<14} skipped: it needs node 22 or newer (install it, then run this again)")
+        return
+    if not shutil.which("git"):
+        say(f"  ! {name:<14} skipped: it needs git")
+        return
+    clone = TOOLS / name
+    if (clone / ".git").is_dir():
+        subprocess.run(["git", "-C", str(clone), "pull", "-q", "--ff-only"], check=True)
+    else:
+        clone.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "clone", "-q", f"https://github.com/{repo}.git", str(clone)], check=True)
+        backup.log["tools"].append(str(clone))
+    for rel in ["programs.json", *(f"mods/{m}" for m in tool["mods"])]:
+        backup.before_write(APP_HOME / rel)
+    result = subprocess.run(["sh", str(clone / "install.sh")], capture_output=True, text=True,
+                            env={**os.environ, "HERDR_APP_HOME": str(APP_HOME)})
+    if result.returncode != 0:
+        say(f"  ! {name:<14} its installer failed:\n{result.stdout}{result.stderr}")
+        return
+    say(f"  ✓ {name:<14} {tool.get('what', repo)}")
+    for line in result.stdout.splitlines():
+        if line.startswith("Add ") and "PATH" in line:
+            say(f"    {line}")
+
+
 def put_file(src, dest, backup):
     if dest.exists() and dest.read_bytes() == src.read_bytes():
         return
@@ -125,12 +169,16 @@ def install():
         raise SystemExit(f"No Herdr app home at {APP_HOME}. Open the Herdr app once first.")
     if not shutil.which("curl"):
         raise SystemExit("The installer needs curl.")
-    mods = json.loads((ROOT / "mods.json").read_text())["mods"]
+    manifest = json.loads((ROOT / "mods.json").read_text())
+    mods = manifest["mods"]
+    tools = manifest.get("tools", [])
     backup = Backup()
     try:
         say("Mods:")
         for mod in mods:
             install_mod(mod, backup)
+        for tool in tools:
+            install_tool(tool, backup)
         say("Layout, themes and keys:")
         for src in (ROOT / "config/layouts").iterdir():
             put_file(src, APP_HOME / "layouts" / src.name, backup)
@@ -144,10 +192,13 @@ def install():
 
     exe = app()
     if exe:
-        for mod in mods:
-            check = subprocess.run([exe, "check", str(APP_HOME / "mods" / mod["name"])], capture_output=True, text=True)
+        names = [m["name"] for m in mods] + [m for t in tools for m in t["mods"]]
+        for name in names:
+            if not (APP_HOME / "mods" / name).is_dir():
+                continue
+            check = subprocess.run([exe, "check", str(APP_HOME / "mods" / name)], capture_output=True, text=True)
             if check.returncode != 0:
-                say(f"  ! {mod['name']} didn't pass herdr-app check:\n{check.stdout}{check.stderr}")
+                say(f"  ! {name} didn't pass herdr-app check:\n{check.stdout}{check.stderr}")
     if running(exe):
         time.sleep(1)  # Herdr watches layouts asynchronously; let its catalog see the new file.
         subprocess.run([exe, "do", "layout.switch", "--name", LAYOUT], capture_output=True)
@@ -157,26 +208,39 @@ def install():
     say(f"Anything replaced is in {backup.dir}; undo with: install.sh --restore")
 
 
-def restore():
-    runs = sorted(p for p in BACKUPS.glob("*") if (p / "manifest.json").exists()) if BACKUPS.is_dir() else []
-    if not runs:
-        raise SystemExit(f"No backups in {BACKUPS}.")
-    last = runs[-1]
-    log = json.loads((last / "manifest.json").read_text())
+def undo(run):
+    log = json.loads((run / "manifest.json").read_text())
+    for clone in log.get("tools", []):
+        # Its own installer takes out what it put elsewhere: the PATH link and the agents' skill.
+        if Path(clone, "install.sh").exists():
+            subprocess.run(["sh", str(Path(clone, "install.sh")), "--remove"], capture_output=True,
+                           env={**os.environ, "HERDR_APP_HOME": str(APP_HOME)})
+        shutil.rmtree(clone, ignore_errors=True)
     for rel in log["created"]:
         path = APP_HOME / rel
         shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
     for rel in log["replaced"]:
-        src, dest = last / rel, APP_HOME / rel
+        src, dest = run / rel, APP_HOME / rel
         if dest.is_dir():
             shutil.rmtree(dest)
+        elif dest.exists():
+            dest.unlink()
         if src.is_dir():
             shutil.copytree(src, dest, symlinks=True)
         else:
             shutil.copy2(src, dest)
-    shutil.move(str(last), str(last.with_name(last.name + ".restored")))
-    say(f"Restored the state from before the install of {last.name}: "
-        f"{len(log['replaced'])} put back, {len(log['created'])} removed.")
+    run.rename(run.with_name(run.name + ".restored"))
+
+
+def restore():
+    """Undo every install not undone yet, newest first: back to before the first one."""
+    runs = sorted(p for p in BACKUPS.glob("*") if not p.name.endswith(".restored")
+                  and (p / "manifest.json").exists()) if BACKUPS.is_dir() else []
+    if not runs:
+        raise SystemExit(f"Nothing to restore in {BACKUPS}.")
+    for run in reversed(runs):
+        undo(run)
+    say(f"Undid {len(runs)} install{'s' if len(runs) > 1 else ''}: Herdr is back to how it was before {runs[0].name}.")
 
 
 if __name__ == "__main__":
