@@ -1,0 +1,84 @@
+# herdr-cockpit
+
+My [Herdr](https://herdr.dev) app setup in one command: the **cockpit** layout, my keys, my
+themes, and the mods it uses.
+
+<img src="config/layouts/cockpit.svg" width="480" alt="The cockpit layout: sessions sidebar on the left, terminals in the middle, a files and changes panel, pull requests and stats on the right">
+
+## Install
+
+You need the Herdr desktop app (opened at least once), `python3` and `curl`. Then:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/install.sh | sh
+```
+
+If Herdr is open, it switches to the cockpit layout straight away. Otherwise open it and pick
+**cockpit** with ⇧⌘L.
+
+Run the same command again to update every mod to its latest version.
+
+### Undo
+
+Everything the installer replaces is copied first to `~/.config/herdr-cockpit-backups/<time>/`.
+To put things back as they were before the last install:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/install.sh | sh -s -- --restore
+```
+
+## What you get
+
+**Mods**, each fetched from its own repository:
+
+| Mod | What it does |
+| --- | --- |
+| [Sessions sidebar](https://github.com/jeffarese/herdr-agents-sidebar) | Every agent and shell on all your machines, with sub-agents and background work |
+| [Agent toasts](https://github.com/jeffarese/herdr-toast) | Notifications that say which task finished and what happened, in one stack |
+| [Pull requests](https://github.com/jeffarese/herdr-prs) | Your pull requests and the state of their checks, in the right sidebar |
+| [Stats](https://github.com/jeffarese/herdr-stats-mod) | CPU, memory, GPU, network and temperatures, and which agent is using them |
+| [Remote open](https://github.com/jeffarese/herdr-remote-open) | Links, sign-ins and images opened on other machines come up on the Mac you're at |
+| [Quick switcher](https://github.com/jeffarese/herdr-bar-mod) | ⌘K to any agent, tab, pane or space on every machine |
+| [Mod hub](https://github.com/jeffarese/herdr-mod-hub) | Browse the gallery, read a mod's code before installing it, manage your mods |
+| [Outside](https://github.com/jeffarese/herdr-outside) | The agents and terminals herdr-core runs outside your spaces |
+| [Spotify](https://github.com/jeffarese/herdr-spotify) | A player window and a now-playing chip (macOS) |
+
+**Layout** `cockpit`: sessions on the left, a borderless terminal area, a Files / Changes
+panel (⇧⌘E), pull requests and stats on the right, toasts in the bottom-right corner, and the
+*Neon Arcade* theme in dark mode.
+
+**Themes**: 40-odd extra color themes, pick one in Settings (⌘,).
+
+**Keys** that matter (merged into your `keys.json`; your other bindings stay):
+
+| Key | Action |
+| --- | --- |
+| ⌘K | Quick switcher |
+| ⌘P | Picker |
+| ⌘T | New session from the sidebar |
+| ⌘B | Show / hide the sidebar |
+| ⇧⌘E | Show / hide the Files / Changes panel |
+| ⌥⌘E | Sidebar density |
+| ⌘] / ⌘[ | Next / previous agent |
+| ⌥⌘] / ⌥⌘[ | Next / previous space |
+| ⌘1…9, ⌃1…9 | Tab 1…9, space 1…9 |
+| ⌘D / ⇧⌘D | Split right / down |
+| ⇧⌘M | Mod hub |
+| ⌥⌘S | Stats |
+| ⌥⌘P | Spotify |
+| ⇧⌘L | Switch layout |
+
+The full set is in [`config/keys.json`](config/keys.json).
+
+## Keeping it up to date (for me)
+
+`config/` is generated from my live Herdr home:
+
+```sh
+python3 scripts/export.py
+```
+
+It copies the layout, keys and themes, and leaves out what only works on my machines: blocks
+and keys of mods not listed in [`mods.json`](mods.json) (Herdr's own mods are kept), and props
+that name my own things. To share another mod, add it to `mods.json` (its repository needs the
+mod at `mods/<name>/` on `main`) and export again.
