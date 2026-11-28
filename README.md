@@ -53,7 +53,6 @@ curl -fsSL https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/instal
 | [Remote open](https://github.com/jeffarese/herdr-remote-open) | Links, sign-ins and images opened on other machines come up on the Mac you're at |
 | [Quick switcher](https://github.com/jeffarese/herdr-bar-mod) | ⌘K to any agent, tab, pane or space on every machine |
 | [Mod hub](https://github.com/jeffarese/herdr-mod-hub) | Browse the gallery, read a mod's code before installing it, manage your mods |
-| [Outside](https://github.com/jeffarese/herdr-outside) | The agents and terminals herdr-core runs outside your spaces |
 | [Spotify](https://github.com/jeffarese/herdr-spotify) | A player window and a now-playing chip (macOS) |
 | [Chrome pane](https://github.com/jeffarese/chrome-pane) | Your own signed-in Chrome in a pane, beside the agent that opened it; agents read and drive it with `chrome-pane` commands. Also the pane header (back, forward, reload, address) and a list of Chrome's tabs |
 

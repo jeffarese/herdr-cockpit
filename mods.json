@@ -36,11 +36,6 @@
       "what": "Mod hub: browse, install and manage mods (⇧⌘M)"
     },
     {
-      "name": "outside",
-      "repo": "jeffarese/herdr-outside",
-      "what": "The agents and terminals herdr-core runs outside your spaces"
-    },
-    {
       "name": "spotify",
       "repo": "jeffarese/herdr-spotify",
       "what": "Spotify player and now-playing chip (⌥⌘P, macOS)"
