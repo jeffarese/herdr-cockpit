@@ -31,6 +31,19 @@
                 "weight": 2
               },
               "min": 90
+            },
+            {
+              "id": "spotify-left",
+              "type": "block",
+              "content": {
+                "mod": "spotify",
+                "props": {
+                  "spot": "left"
+                }
+              },
+              "size": {
+                "px": 64
+              }
             }
           ]
         }
