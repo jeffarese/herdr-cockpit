@@ -9,7 +9,11 @@ works on the owner's machines comes out on the way:
 - layout blocks, pane headers and floats whose mod is neither one of Herdr's own nor listed in
   mods.json (tfvpn, team-agents, running, ...);
 - key bindings that open or command such a mod;
-- per-person props, like the pull request sidebar's pinned repository.
+- per-person props, like the pull request sidebar's pinned repository;
+- a background picture from the owner's own folder: the window is frosted glass over the
+  desktop instead, so the translucent panels still have something to show;
+- and, when the owner's top bar (casa) goes, the window would have nothing left to drag it
+  by: Herdr's own tab bar, which carries window_drag, is shown in its place.
 
 The app's home is ~/.config/herdr-app, or $HERDR_APP_HOME.
 """
@@ -79,10 +83,29 @@ def clean_node(node, ok, dropped):
     return node
 
 
+def nodes(node):
+    yield node
+    for child in node.get("children", []):
+        yield from nodes(child)
+
+
+def share_look(layout):
+    background = layout.get("background")
+    if isinstance(background, dict) and "image" in background:
+        layout["background"] = "#00000000"
+        layout["window_blur"] = True
+    if not any(n.get("window_drag") and not n.get("hidden") for n in nodes(layout)):
+        for n in nodes(layout):
+            if n.get("window_drag") and n.get("hidden"):
+                del n["hidden"]
+                break
+
+
 def export_layout(ok):
     layout = load(APP_HOME / "layouts" / f"{LAYOUT}.json")
     dropped = set()
     layout = clean_node(layout, ok, dropped)
+    share_look(layout)
     layout["floating"] = [f for f in layout.get("floating", []) if clean_node(f, ok, dropped)]
     for key in ("terminal_menu", "toast"):
         if layout.get(key) and layout[key] not in ok:

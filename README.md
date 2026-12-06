@@ -5,6 +5,8 @@ themes, and the mods it uses.
 
 <img src="config/layouts/cockpit.svg" width="480" alt="The cockpit layout: sessions sidebar on the left, terminals in the middle, a files and changes panel, pull requests and stats on the right">
 
+Flat, translucent panels with no gaps over frosted glass: your desktop shows through, blurred.
+
 ## Install
 
 You need the Herdr desktop app (opened at least once), `python3` and `curl`. For the Chrome pane

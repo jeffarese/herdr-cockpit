@@ -34,19 +34,24 @@
                 }
               },
               "size": {
-                "px": 64
-              }
+                "px": 1
+              },
+              "padding": [
+                0,
+                6
+              ]
             }
           ]
         }
       ],
       "size": {
-        "px": 479
+        "px": 306
       },
       "min": 44,
       "max": 480,
-      "background": "#00000000",
-      "resizable": false
+      "background": "#0d0d15e6",
+      "resizable": false,
+      "radius": 0
     },
     {
       "id": "work",
@@ -61,7 +66,6 @@
           "size": {
             "px": 42
           },
-          "hidden": true,
           "window_drag": true
         },
         {
@@ -85,10 +89,10 @@
                   "background": "background",
                   "radius": 0,
                   "gap": 1,
-                  "lone": true
+                  "lone": false
                 }
               },
-              "background": "border"
+              "background": "#00000000"
             },
             {
               "id": "panel",
@@ -134,11 +138,14 @@
           "gap": 0,
           "divider": {
             "width": 1,
-            "color": "border"
+            "color": "#00000000",
+            "hover": "accent"
           }
         }
       ],
-      "resizable": false
+      "resizable": false,
+      "background": "#0d0d15e6",
+      "radius": 0
     },
     {
       "id": "sidebar-right",
@@ -169,20 +176,22 @@
             }
           },
           "size": {
-            "weight": 1
+            "weight": 1.3610941171646118
           }
         }
       ],
       "size": {
-        "px": 68
+        "px": 52
       },
       "min": 44,
       "max": 560,
-      "background": "#00000000",
+      "background": "#0d0d15e6",
       "divider": {
         "width": 1,
-        "color": "border"
-      }
+        "color": "#00000000",
+        "hover": "accent"
+      },
+      "radius": 0
     }
   ],
   "background": "#00000000",
@@ -191,7 +200,10 @@
     "dark": "neon-arcade"
   },
   "colors": {
-    "chrome": "#09091073"
+    "background": "#0d0d1500",
+    "chrome": "#09091000",
+    "canvas": "#00000000",
+    "border": "#2d2e3900"
   },
   "terminal_padding": [
     12,
@@ -199,7 +211,8 @@
   ],
   "divider": {
     "width": 1,
-    "color": "border"
+    "color": "#0d0d15e6",
+    "hover": "accent"
   },
   "floating": [
     {
@@ -210,7 +223,7 @@
           "role": "stack"
         }
       },
-      "edge": "bottom",
+      "edge": "right",
       "align": "end"
     },
     {
@@ -233,5 +246,8 @@
     "remote-open"
   ],
   "toast": "agent-toast",
-  "window_blur": true
+  "window_blur": true,
+  "terminal_opacity": 0,
+  "gap": 0,
+  "padding": 0
 }
