@@ -15,6 +15,11 @@ works on the owner's machines comes out on the way:
 - and, when the owner's top bar (casa) goes, the window would have nothing left to drag it
   by: Herdr's own tab bar, which carries window_drag, is shown in its place.
 
+It also writes config/windows/: the same layout without the mods whose `platforms` in mods.json
+leave Windows out (Spotify, remote open, the Chrome pane), and Windows keys. Windows Herdr keeps
+plain ctrl-<letter> for the shell and uses ctrl-shift-<letter> for the app, so the Windows keys
+are a short list of the cockpit's own actions in that style, merged over Herdr's Windows defaults.
+
 The app's home is ~/.config/herdr-app, or $HERDR_APP_HOME.
 """
 import json
@@ -32,6 +37,23 @@ EXTRA_KEYS = {"cmd-alt-p": "mod.open:spotify"}
 # Mods of the owner's that a shared mod stands in for: chrome-pane's header draws Herdr's own
 # header for every pane that isn't Chrome, so it replaces the private pane-head.
 STAND_INS = {"pane-head": "chrome-pane"}
+# The cockpit's own actions as Windows keys. Herdr's Windows defaults already cover the rest
+# (ctrl-1..9 tabs, alt-1..9 spaces, ctrl-shift-n/o/e/w/x/l/p/b, ctrl-shift-c/v in terminals).
+# No ctrl-alt: on many keyboard layouts that is AltGr, which types characters.
+WINDOWS_KEYS = {
+    "global": {
+        "ctrl-shift-t": "agent-sidebar.new",
+        "ctrl-shift-k": "mod.open:bar",
+        "ctrl-shift-j": "mod.open:picker",
+        "ctrl-shift-m": "mod.open:mod-hub",
+        "ctrl-shift-s": "mod.open:herdr-stats",
+        "ctrl-shift-enter": "pane.zoom",
+    },
+    f"layout:{LAYOUT}": {
+        "alt-e": "layout.toggle:panel",
+        "alt-shift-e": "agent-sidebar.density",
+    },
+}
 
 
 def load(path):
@@ -101,8 +123,18 @@ def share_look(layout):
                 break
 
 
-def export_layout(ok):
-    layout = load(APP_HOME / "layouts" / f"{LAYOUT}.json")
+def platforms():
+    """Mod name -> the platforms it runs on, for the mods that name theirs in mods.json."""
+    manifest = load(ROOT / "mods.json")
+    out = {m["name"]: m["platforms"] for m in manifest["mods"] if m.get("platforms")}
+    for tool in manifest.get("tools", []):
+        if tool.get("platforms"):
+            out.update({mod: tool["platforms"] for mod in tool["mods"]})
+    return out
+
+
+def shareable(layout, ok):
+    """The layout with only the mods in ok, and the names of the mods it lost."""
     dropped = set()
     layout = clean_node(layout, ok, dropped)
     share_look(layout)
@@ -112,6 +144,13 @@ def export_layout(ok):
             dropped.add(layout.pop(key))
     if "link_handlers" in layout:
         layout["link_handlers"] = [m for m in layout["link_handlers"] if m in ok]
+        if not layout["link_handlers"]:
+            del layout["link_handlers"]
+    return layout, dropped
+
+
+def export_layout(ok):
+    layout, dropped = shareable(load(APP_HOME / "layouts" / f"{LAYOUT}.json"), ok)
     write(ROOT / "config/layouts" / f"{LAYOUT}.json", layout)
     preview = APP_HOME / "layouts" / f"{LAYOUT}.svg"
     if preview.exists():
@@ -139,6 +178,16 @@ def export_keys(ok):
     return dropped
 
 
+def export_windows(ok):
+    off = {mod for mod, where in platforms().items() if "windows" not in where}
+    layout, dropped = shareable(load(ROOT / "config/layouts" / f"{LAYOUT}.json"), ok - off)
+    write(ROOT / "config/windows/layouts" / f"{LAYOUT}.json", layout)
+    keys = {section: {k: a for k, a in bindings.items() if not re.match(rf"mod\.open:({'|'.join(map(re.escape, off))})$", a)}
+            for section, bindings in WINDOWS_KEYS.items()}
+    write(ROOT / "config/windows/keys.json", keys)
+    return dropped
+
+
 def export_themes():
     out = ROOT / "config/themes"
     shutil.rmtree(out, ignore_errors=True)
@@ -155,9 +204,11 @@ def main():
     dropped = export_layout(ok)
     keys = export_keys(ok)
     themes = export_themes()
+    windows = export_windows(ok)
     print(f"Layout {LAYOUT}: left out {', '.join(sorted(dropped)) or 'nothing'}.")
     print(f"Keys left out: {', '.join(keys) or 'none'}.")
     print(f"Themes: {len(themes)}.")
+    print(f"Windows layout: also left out {', '.join(sorted(windows)) or 'nothing'}.")
 
 
 if __name__ == "__main__":

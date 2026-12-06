@@ -27,6 +27,12 @@ APP_HOME = Path(os.environ.get("HERDR_APP_HOME", Path.home() / ".config/herdr-ap
 BACKUPS = Path(os.environ.get("HERDR_COCKPIT_BACKUPS", Path.home() / ".config/herdr-cockpit-backups"))
 LAYOUT = "cockpit"
 TOOLS = Path(os.environ.get("HERDR_COCKPIT_TOOLS", Path.home() / ".local/share/herdr-cockpit"))
+PLATFORM = "macos" if sys.platform == "darwin" else "linux"
+
+
+def runs_here(entry):
+    """True unless mods.json names the platforms of this mod or tool and this one isn't among them."""
+    return not entry.get("platforms") or PLATFORM in entry["platforms"]
 
 
 def say(msg):
@@ -170,8 +176,10 @@ def install():
     if not shutil.which("curl"):
         raise SystemExit("The installer needs curl.")
     manifest = json.loads((ROOT / "mods.json").read_text())
-    mods = manifest["mods"]
-    tools = manifest.get("tools", [])
+    mods = [m for m in manifest["mods"] if runs_here(m)]
+    tools = [t for t in manifest.get("tools", []) if runs_here(t)]
+    for skipped in [e for e in manifest["mods"] + manifest.get("tools", []) if not runs_here(e)]:
+        say(f"  - {skipped['name']:<14} skipped: {', '.join(skipped['platforms'])} only")
     backup = Backup()
     try:
         say("Mods:")

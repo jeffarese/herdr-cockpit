@@ -1,0 +1,216 @@
+{
+  "id": "root",
+  "type": "row",
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "children": [
+        {
+          "id": "sidebar-lists",
+          "type": "column",
+          "children": [
+            {
+              "id": "sessions",
+              "type": "block",
+              "content": {
+                "mod": "agent-sidebar",
+                "props": {
+                  "top": true
+                }
+              },
+              "size": {
+                "weight": 2
+              },
+              "min": 90
+            }
+          ]
+        }
+      ],
+      "size": {
+        "px": 306
+      },
+      "min": 44,
+      "max": 480,
+      "background": "#0d0d15e6",
+      "resizable": false,
+      "radius": 0
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "children": [
+        {
+          "id": "tabs",
+          "type": "block",
+          "content": {
+            "mod": "tabs"
+          },
+          "size": {
+            "px": 42
+          },
+          "window_drag": true
+        },
+        {
+          "id": "work-body",
+          "type": "row",
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "background": "background",
+                  "radius": 0,
+                  "gap": 1,
+                  "lone": false
+                }
+              },
+              "background": "#00000000"
+            },
+            {
+              "id": "panel",
+              "type": "column",
+              "children": [
+                {
+                  "id": "panel-body",
+                  "type": "stack",
+                  "children": [
+                    {
+                      "id": "files",
+                      "type": "block",
+                      "content": {
+                        "mod": "files"
+                      },
+                      "title": "Files"
+                    },
+                    {
+                      "id": "changes",
+                      "type": "block",
+                      "content": {
+                        "mod": "changes"
+                      },
+                      "title": "Changes"
+                    }
+                  ],
+                  "active": "files",
+                  "header": {
+                    "content": "tabs",
+                    "height": 30
+                  }
+                }
+              ],
+              "size": {
+                "px": 368
+              },
+              "min": 280,
+              "max": 900,
+              "hidden": true
+            }
+          ],
+          "padding": 0,
+          "gap": 0,
+          "divider": {
+            "width": 1,
+            "color": "#00000000",
+            "hover": "accent"
+          }
+        }
+      ],
+      "resizable": false,
+      "background": "#0d0d15e6",
+      "radius": 0
+    },
+    {
+      "id": "sidebar-right",
+      "type": "column",
+      "children": [
+        {
+          "id": "prs",
+          "type": "block",
+          "content": {
+            "mod": "github-prs",
+            "props": {
+              "block": "prs"
+            }
+          },
+          "size": {
+            "weight": 1
+          },
+          "hidden": true,
+          "background": "chrome"
+        },
+        {
+          "id": "stats-right",
+          "type": "block",
+          "content": {
+            "mod": "herdr-stats",
+            "props": {
+              "spot": "right"
+            }
+          },
+          "size": {
+            "weight": 1.3610941171646118
+          }
+        }
+      ],
+      "size": {
+        "px": 52
+      },
+      "min": 44,
+      "max": 560,
+      "background": "#0d0d15e6",
+      "divider": {
+        "width": 1,
+        "color": "#00000000",
+        "hover": "accent"
+      },
+      "radius": 0
+    }
+  ],
+  "background": "#00000000",
+  "theme": {
+    "light": "paper",
+    "dark": "neon-arcade"
+  },
+  "colors": {
+    "background": "#0d0d1500",
+    "chrome": "#09091000",
+    "canvas": "#00000000",
+    "border": "#2d2e3900"
+  },
+  "terminal_padding": [
+    12,
+    0
+  ],
+  "divider": {
+    "width": 1,
+    "color": "#0d0d15e6",
+    "hover": "accent"
+  },
+  "floating": [
+    {
+      "id": "agent-toasts",
+      "content": {
+        "mod": "agent-toast",
+        "props": {
+          "role": "stack"
+        }
+      },
+      "edge": "right",
+      "align": "end"
+    }
+  ],
+  "titlebar": "none",
+  "traffic_lights": [
+    20,
+    24
+  ],
+  "preview": "layouts/cockpit.svg",
+  "toast": "agent-toast",
+  "window_blur": true,
+  "terminal_opacity": 0,
+  "gap": 0,
+  "padding": 0
+}

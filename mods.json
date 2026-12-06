@@ -23,7 +23,10 @@
     {
       "name": "remote-open",
       "repo": "jeffarese/herdr-remote-open",
-      "what": "Links, sign-ins and images from other machines open on the Mac you're at"
+      "what": "Links, sign-ins and images from other machines open on the Mac you're at",
+      "platforms": [
+        "macos"
+      ]
     },
     {
       "name": "bar",
@@ -38,7 +41,10 @@
     {
       "name": "spotify",
       "repo": "jeffarese/herdr-spotify",
-      "what": "Spotify player and now-playing chip (⌥⌘P, macOS)"
+      "what": "Spotify player and now-playing chip (⌥⌘P, macOS)",
+      "platforms": [
+        "macos"
+      ]
     }
   ],
   "tools": [
@@ -50,7 +56,11 @@
         "chrome-pane-tabs"
       ],
       "needs": "node 22+",
-      "what": "Your own signed-in Chrome in a pane, which agents can drive; also the pane header and Chrome's tab list"
+      "what": "Your own signed-in Chrome in a pane, which agents can drive; also the pane header and Chrome's tab list",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
     }
   ]
 }

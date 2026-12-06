@@ -21,6 +21,30 @@ If Herdr is open, it switches to the cockpit layout straight away. Otherwise ope
 
 Run the same command again to update every mod to its latest version.
 
+### Windows
+
+In PowerShell, with the Herdr app opened at least once (Windows 10 1803 or newer, for `curl.exe`
+and `tar.exe`; no Python needed):
+
+```powershell
+irm https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/install.ps1 | iex
+```
+
+Spotify, remote open and the Chrome pane are left out: they only run on macOS for now. The keys
+follow Windows Herdr's own style, where plain Ctrl+letter stays with the shell:
+
+| Key | What |
+| --- | --- |
+| Ctrl+Shift+T | New session (sessions sidebar) |
+| Ctrl+Shift+K | Quick switcher |
+| Ctrl+Shift+J | Picker |
+| Ctrl+Shift+M | Mod hub |
+| Ctrl+Shift+S | Stats |
+| Ctrl+Shift+Enter | Zoom the pane |
+| Alt+E / Alt+Shift+E | Files and changes panel / sidebar density |
+
+Everything else is Herdr's Windows default (Ctrl+1–9 tabs, Alt+1–9 spaces, Ctrl+Shift+L layouts).
+
 ### The Chrome pane: two more steps
 
 1. If the installer says *Add ~/.local/bin to your PATH*, add it in your shell's startup file
@@ -42,6 +66,12 @@ clone, its `chrome-pane` link and its agent skill):
 curl -fsSL https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/install.sh | sh -s -- --restore
 ```
 
+On Windows:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/install.ps1))) -Restore
+```
+
 ## What you get
 
 **Mods**, each fetched from its own repository:
@@ -52,7 +82,7 @@ curl -fsSL https://raw.githubusercontent.com/jeffarese/herdr-cockpit/main/instal
 | [Agent toasts](https://github.com/jeffarese/herdr-toast) | Notifications that say which task finished and what happened, in one stack |
 | [Pull requests](https://github.com/jeffarese/herdr-prs) | Your pull requests and the state of their checks, in the right sidebar |
 | [Stats](https://github.com/jeffarese/herdr-stats-mod) | CPU, memory, GPU, network and temperatures, and which agent is using them |
-| [Remote open](https://github.com/jeffarese/herdr-remote-open) | Links, sign-ins and images opened on other machines come up on the Mac you're at |
+| [Remote open](https://github.com/jeffarese/herdr-remote-open) | Links, sign-ins and images opened on other machines come up on the Mac you're at (macOS) |
 | [Quick switcher](https://github.com/jeffarese/herdr-bar-mod) | ⌘K to any agent, tab, pane or space on every machine |
 | [Mod hub](https://github.com/jeffarese/herdr-mod-hub) | Browse the gallery, read a mod's code before installing it, manage your mods |
 | [Spotify](https://github.com/jeffarese/herdr-spotify) | A player window and a now-playing chip (macOS) |
