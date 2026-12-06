@@ -7,17 +7,6 @@
       "type": "column",
       "children": [
         {
-          "id": "brand",
-          "type": "block",
-          "content": {
-            "mod": "workspace-chrome"
-          },
-          "size": {
-            "px": 46
-          },
-          "window_drag": true
-        },
-        {
           "id": "sidebar-lists",
           "type": "column",
           "children": [
@@ -25,7 +14,10 @@
               "id": "sessions",
               "type": "block",
               "content": {
-                "mod": "agent-sidebar"
+                "mod": "agent-sidebar",
+                "props": {
+                  "top": true
+                }
               },
               "size": {
                 "weight": 2
@@ -232,8 +224,8 @@
   ],
   "titlebar": "none",
   "traffic_lights": [
-    12,
-    16
+    20,
+    24
   ],
   "preview": "layouts/cockpit.svg",
   "terminal_menu": "remote-open",
