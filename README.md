@@ -98,6 +98,20 @@ panel (⇧⌘E), pull requests and stats on the right, toasts in the bottom-righ
 
 **Themes**: 40-odd extra color themes, pick one in Settings (⌘,).
 
+**Look settings**: in Settings › Look (⌘,), the cockpit's card has three options that apply to
+the whole window at once:
+
+| Option | Choices |
+| --- | --- |
+| Wallpaper | Your picture, Frosted desktop (default), Midnight, Dusk, Solid |
+| Panel opacity | 100% to 20%: one value for every panel (sidebars, top bar, status row, terminals) |
+| Behind the text | Clear, Dim or Solid: darkens the terminal area for reading |
+
+For *Your picture*, put a JPEG at `~/.config/herdr-app/backgrounds/wallpaper.jpg`
+(`%USERPROFILE%\.config\herdr-app\backgrounds\wallpaper.jpg` on Windows). Herdr keeps a picture it has
+shown until it restarts, so restart Herdr after replacing the file. The choices are stored per
+computer in Herdr's `settings.json`.
+
 **Keys** that matter (merged into your `keys.json`; your other bindings stay):
 
 | Key | Action |
@@ -130,5 +144,6 @@ python3 scripts/export.py
 It copies the layout, keys and themes, and leaves out what only works on my machines: blocks
 and keys of mods not listed in [`mods.json`](mods.json) (Herdr's own mods are kept), and props
 that name my own things. My private pane header becomes chrome-pane's, which draws Herdr's own
-header on every other pane. To share another mod, add it to `mods.json` (its repository needs the
-mod at `mods/<name>/` on `main`) and export again.
+header on every other pane. Wallpaper choices that show my own pictures are left out of the
+Look settings (only *Your picture*, `backgrounds/wallpaper.jpg`, stays). To share another mod,
+add it to `mods.json` (its repository needs the mod at `mods/<name>/` on `main`) and export again.

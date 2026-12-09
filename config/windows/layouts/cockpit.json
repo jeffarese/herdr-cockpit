@@ -1,6 +1,257 @@
 {
   "id": "root",
   "type": "row",
+  "options": {
+    "wallpaper": {
+      "kind": "choice",
+      "label": "Wallpaper",
+      "default": "glass",
+      "description": "\"Your picture\" is backgrounds/wallpaper.jpg in Herdr's folder.",
+      "choices": [
+        {
+          "value": "picture",
+          "label": "Your picture"
+        },
+        {
+          "value": "glass",
+          "label": "Frosted desktop"
+        },
+        {
+          "value": "midnight",
+          "label": "Midnight"
+        },
+        {
+          "value": "dusk",
+          "label": "Dusk"
+        },
+        {
+          "value": "solid",
+          "label": "Solid"
+        }
+      ],
+      "set": {
+        "picture": {
+          "root": {
+            "background": {
+              "image": "backgrounds/wallpaper.jpg",
+              "fit": "cover"
+            }
+          }
+        },
+        "glass": {
+          "root": {
+            "background": "#00000000"
+          }
+        },
+        "midnight": {
+          "root": {
+            "background": {
+              "gradient": [
+                "#232a52",
+                "#07080f"
+              ],
+              "angle": 160
+            }
+          }
+        },
+        "dusk": {
+          "root": {
+            "background": {
+              "gradient": [
+                "#4a1d3f",
+                "#0c0814"
+              ],
+              "angle": 160
+            }
+          }
+        },
+        "solid": {
+          "root": {
+            "background": "#0d0d15"
+          }
+        }
+      }
+    },
+    "panels": {
+      "kind": "choice",
+      "label": "Panel opacity",
+      "default": "90",
+      "description": "One opacity for every panel: sidebars, top bar, status row and terminals.",
+      "choices": [
+        {
+          "value": "100",
+          "label": "100%"
+        },
+        {
+          "value": "90",
+          "label": "90%"
+        },
+        {
+          "value": "75",
+          "label": "75%"
+        },
+        {
+          "value": "60",
+          "label": "60%"
+        },
+        {
+          "value": "40",
+          "label": "40%"
+        },
+        {
+          "value": "20",
+          "label": "20%"
+        }
+      ],
+      "set": {
+        "20": {
+          "sidebar": {
+            "background": "#0d0d1533"
+          },
+          "work": {
+            "background": "#0d0d1533"
+          },
+          "sidebar-right": {
+            "background": "#0d0d1533"
+          },
+          "root": {
+            "divider": {
+              "width": 1,
+              "color": "#0d0d1533",
+              "hover": "accent"
+            }
+          }
+        },
+        "40": {
+          "sidebar": {
+            "background": "#0d0d1566"
+          },
+          "work": {
+            "background": "#0d0d1566"
+          },
+          "sidebar-right": {
+            "background": "#0d0d1566"
+          },
+          "root": {
+            "divider": {
+              "width": 1,
+              "color": "#0d0d1566",
+              "hover": "accent"
+            }
+          }
+        },
+        "60": {
+          "sidebar": {
+            "background": "#0d0d1599"
+          },
+          "work": {
+            "background": "#0d0d1599"
+          },
+          "sidebar-right": {
+            "background": "#0d0d1599"
+          },
+          "root": {
+            "divider": {
+              "width": 1,
+              "color": "#0d0d1599",
+              "hover": "accent"
+            }
+          }
+        },
+        "75": {
+          "sidebar": {
+            "background": "#0d0d15bf"
+          },
+          "work": {
+            "background": "#0d0d15bf"
+          },
+          "sidebar-right": {
+            "background": "#0d0d15bf"
+          },
+          "root": {
+            "divider": {
+              "width": 1,
+              "color": "#0d0d15bf",
+              "hover": "accent"
+            }
+          }
+        },
+        "90": {
+          "sidebar": {
+            "background": "#0d0d15e6"
+          },
+          "work": {
+            "background": "#0d0d15e6"
+          },
+          "sidebar-right": {
+            "background": "#0d0d15e6"
+          },
+          "root": {
+            "divider": {
+              "width": 1,
+              "color": "#0d0d15e6",
+              "hover": "accent"
+            }
+          }
+        },
+        "100": {
+          "sidebar": {
+            "background": "#0d0d15ff"
+          },
+          "work": {
+            "background": "#0d0d15ff"
+          },
+          "sidebar-right": {
+            "background": "#0d0d15ff"
+          },
+          "root": {
+            "divider": {
+              "width": 1,
+              "color": "#0d0d15ff",
+              "hover": "accent"
+            }
+          }
+        }
+      }
+    },
+    "terminals": {
+      "kind": "choice",
+      "label": "Behind the text",
+      "default": "clear",
+      "description": "Clear shows the panel and wallpaper behind terminal text; Dim and Solid darken it for reading.",
+      "choices": [
+        {
+          "value": "clear",
+          "label": "Clear"
+        },
+        {
+          "value": "dim",
+          "label": "Dim"
+        },
+        {
+          "value": "solid",
+          "label": "Solid"
+        }
+      ],
+      "set": {
+        "clear": {
+          "main": {
+            "background": "#00000000"
+          }
+        },
+        "dim": {
+          "main": {
+            "background": "#0d0d1580"
+          }
+        },
+        "solid": {
+          "main": {
+            "background": "#0d0d15"
+          }
+        }
+      }
+    }
+  },
   "children": [
     {
       "id": "sidebar",
@@ -28,13 +279,13 @@
         }
       ],
       "size": {
-        "px": 306
+        "px": 255
       },
       "min": 44,
       "max": 480,
       "background": "#0d0d15e6",
-      "resizable": false,
-      "radius": 0
+      "radius": 0,
+      "resizable": false
     },
     {
       "id": "work",
@@ -56,18 +307,27 @@
           "type": "row",
           "children": [
             {
-              "id": "main",
-              "type": "block",
-              "content": {
-                "tab": "active",
-                "pane": {
-                  "background": "background",
-                  "radius": 0,
-                  "gap": 1,
-                  "lone": false
+              "id": "agp-dock-wrap",
+              "type": "column",
+              "children": [
+                {
+                  "id": "main",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "background": "background",
+                      "radius": 0,
+                      "gap": 1
+                    }
+                  },
+                  "size": {
+                    "weight": 1
+                  },
+                  "background": "#00000000"
                 }
-              },
-              "background": "#00000000"
+              ],
+              "resizable": false
             },
             {
               "id": "panel",
@@ -118,9 +378,9 @@
           }
         }
       ],
-      "resizable": false,
       "background": "#0d0d15e6",
-      "radius": 0
+      "radius": 0,
+      "resizable": false
     },
     {
       "id": "sidebar-right",
@@ -156,34 +416,37 @@
         }
       ],
       "size": {
-        "px": 52
+        "px": 24
       },
       "min": 44,
       "max": 560,
       "background": "#0d0d15e6",
+      "radius": 0,
       "divider": {
         "width": 1,
         "color": "#00000000",
         "hover": "accent"
-      },
-      "radius": 0
+      }
     }
   ],
   "background": "#00000000",
+  "padding": 0,
   "theme": {
     "light": "paper",
     "dark": "neon-arcade"
   },
   "colors": {
     "background": "#0d0d1500",
-    "chrome": "#09091000",
+    "border": "#2d2e3900",
     "canvas": "#00000000",
-    "border": "#2d2e3900"
+    "chrome": "#09091000"
   },
   "terminal_padding": [
     12,
     0
   ],
+  "terminal_opacity": 0,
+  "gap": 0,
   "divider": {
     "width": 1,
     "color": "#0d0d15e6",
@@ -209,8 +472,5 @@
   ],
   "preview": "layouts/cockpit.svg",
   "toast": "agent-toast",
-  "window_blur": true,
-  "terminal_opacity": 0,
-  "gap": 0,
-  "padding": 0
+  "window_blur": true
 }
