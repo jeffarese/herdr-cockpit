@@ -64,7 +64,8 @@
     "cmd-alt-+": "app.zoom_in",
     "cmd-alt--": "app.zoom_out",
     "cmd-alt-0": "app.zoom_reset",
-    "cmd-alt-p": "mod.open:spotify"
+    "cmd-alt-p": "mod.open:spotify",
+    "cmd-alt-w": "mod.open:cockpit-look"
   },
   "terminal": {
     "cmd-f": "terminal.search",

@@ -40,6 +40,7 @@ follow Windows Herdr's own style, where plain Ctrl+letter stays with the shell:
 | Ctrl+Shift+J | Picker |
 | Ctrl+Shift+M | Mod hub |
 | Ctrl+Shift+S | Stats |
+| Ctrl+Shift+Y | Look: wallpapers and opacity |
 | Ctrl+Shift+Enter | Zoom the pane |
 | Alt+E / Alt+Shift+E | Files and changes panel / sidebar density |
 
@@ -86,6 +87,7 @@ On Windows:
 | [Quick switcher](https://github.com/jeffarese/herdr-bar-mod) | ⌘K to any agent, tab, pane or space on every machine |
 | [Mod hub](https://github.com/jeffarese/herdr-mod-hub) | Browse the gallery, read a mod's code before installing it, manage your mods |
 | [Spotify](https://github.com/jeffarese/herdr-spotify) | A player window and a now-playing chip (macOS) |
+| [Look](mods/cockpit-look) | Wallpaper gallery (yours, Omarchy's, colors) and one opacity for every panel (⌥⌘W) |
 | [Chrome pane](https://github.com/jeffarese/chrome-pane) | Your own signed-in Chrome in a pane, beside the agent that opened it; agents read and drive it with `chrome-pane` commands. Also the pane header (back, forward, reload, address) and a list of Chrome's tabs |
 
 The Chrome pane is a program, not just a mod: it is cloned to `~/.local/share/herdr-cockpit/chrome-pane`
@@ -98,19 +100,23 @@ panel (⇧⌘E), pull requests and stats on the right, toasts in the bottom-righ
 
 **Themes**: 40-odd extra color themes, pick one in Settings (⌘,).
 
-**Look settings**: in Settings › Look (⌘,), the cockpit's card has three options that apply to
-the whole window at once:
+**Look** (⌥⌘W, Ctrl+Shift+Y on Windows, or "Look" in the command palette): a window for the
+cockpit's look that leaves the rest visible, so every change shows at once behind it.
 
-| Option | Choices |
-| --- | --- |
-| Wallpaper | Your picture, Frosted desktop (default), Midnight, Dusk, Solid |
-| Panel opacity | 100% to 20%: one value for every panel (sidebars, top bar, status row, terminals) |
-| Behind the text | Clear, Dim or Solid: darkens the terminal area for reading |
+- **Panels**: one opacity for every panel (sidebars, top bar, status row, terminals) and the
+  lines between them, from 0 to 100% in 1% steps.
+- **Behind the text**: how dark the terminal area is, from clear to solid, for reading over a
+  bright wallpaper.
+- **Wallpapers**: a gallery of your pictures (**Add picture…** copies any image in), the
+  frosted desktop, a few colors, and [Omarchy](https://omarchy.org)'s theme wallpapers:
+  **Get Omarchy's wallpapers** downloads them from its repository (about 90 MB).
 
-For *Your picture*, put a JPEG at `~/.config/herdr-app/backgrounds/wallpaper.jpg`
-(`%USERPROFILE%\.config\herdr-app\backgrounds\wallpaper.jpg` on Windows). Herdr keeps a picture it has
-shown until it restarts, so restart Herdr after replacing the file. The choices are stored per
-computer in Herdr's `settings.json`.
+Pictures live in `~/.config/herdr-app/backgrounds/` (Omarchy's in `backgrounds/omarchy/<theme>/`);
+the window makes small previews of them in `backgrounds/.thumbs/` with `sips` (macOS) or
+ImageMagick (Linux). The look is saved in the layout file, so it is the same on every machine that
+shares the layout. While the window is open, `cockpit-look.next` / `.prev` step through the
+wallpapers and `.more` / `.less` change the panels by 5%: bind them in `keys.json` if you like.
+On Windows the gallery shows the pictures without previews and can't download Omarchy's yet.
 
 **Keys** that matter (merged into your `keys.json`; your other bindings stay):
 
@@ -144,6 +150,5 @@ python3 scripts/export.py
 It copies the layout, keys and themes, and leaves out what only works on my machines: blocks
 and keys of mods not listed in [`mods.json`](mods.json) (Herdr's own mods are kept), and props
 that name my own things. My private pane header becomes chrome-pane's, which draws Herdr's own
-header on every other pane. Wallpaper choices that show my own pictures are left out of the
-Look settings (only *Your picture*, `backgrounds/wallpaper.jpg`, stays). To share another mod,
+header on every other pane. My wallpaper is replaced by the frosted desktop. To share another mod,
 add it to `mods.json` (its repository needs the mod at `mods/<name>/` on `main`) and export again.

@@ -1,0 +1,21 @@
+{
+  "place": "none",
+  "title": "Look",
+  "overlay": {
+    "kind": "window",
+    "width": 1000,
+    "height": 760,
+    "key": "cockpit-look"
+  },
+  "palette": [
+    {
+      "title": "Look: wallpaper and opacity…",
+      "group": "Look",
+      "command": "mod.open",
+      "args": {
+        "name": "cockpit-look"
+      },
+      "words": "wallpaper background picture opacity transparency translucent gallery omarchy"
+    }
+  ]
+}

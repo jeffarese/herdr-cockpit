@@ -48,6 +48,7 @@ WINDOWS_KEYS = {
         "ctrl-shift-m": "mod.open:mod-hub",
         "ctrl-shift-s": "mod.open:herdr-stats",
         "ctrl-shift-enter": "pane.zoom",
+        "ctrl-shift-y": "mod.open:cockpit-look",
     },
     f"layout:{LAYOUT}": {
         "alt-e": "layout.toggle:panel",
@@ -111,33 +112,12 @@ def nodes(node):
         yield from nodes(child)
 
 
-# The picture people drop in themselves; any other background picture is the owner's own.
-THEIR_PICTURE = "backgrounds/wallpaper.jpg"
-
-
-def personal_picture(background):
-    return isinstance(background, dict) and "image" in background and background["image"] != THEIR_PICTURE
-
-
-def share_wallpaper_option(layout):
-    """Drop the wallpaper choices that show the owner's own pictures, falling back to glass."""
-    option = layout.get("options", {}).get("wallpaper")
-    if not option:
-        return
-    sets = option.get("set", {})
-    gone = {v for v, patch in sets.items() if personal_picture(patch.get("root", {}).get("background"))}
-    option["choices"] = [c for c in option["choices"] if c["value"] not in gone]
-    for value in gone:
-        del sets[value]
-    if option.get("default") in gone:
-        option["default"] = "glass" if "glass" in sets else option["choices"][0]["value"]
-
-
 def share_look(layout):
-    if personal_picture(layout.get("background")):
+    # A background picture is one of the owner's (people pick their own in the Look gallery).
+    background = layout.get("background")
+    if isinstance(background, dict) and "image" in background:
         layout["background"] = "#00000000"
         layout["window_blur"] = True
-    share_wallpaper_option(layout)
     if not any(n.get("window_drag") and not n.get("hidden") for n in nodes(layout)):
         for n in nodes(layout):
             if n.get("window_drag") and n.get("hidden"):

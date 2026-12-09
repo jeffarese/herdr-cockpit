@@ -45,6 +45,11 @@
       "platforms": [
         "macos"
       ]
+    },
+    {
+      "name": "cockpit-look",
+      "repo": "jeffarese/herdr-cockpit",
+      "what": "Look: wallpaper gallery (yours, Omarchy's, colors) and panel opacity (⌥⌘W)"
     }
   ],
   "tools": [

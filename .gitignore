@@ -1,2 +1,5 @@
 __pycache__/
 .DS_Store
+# Written by Herdr when it checks a mod
+mods/*/gpui-kit.d.ts
+mods/*/jsconfig.json

@@ -5,7 +5,8 @@
     "ctrl-shift-j": "mod.open:picker",
     "ctrl-shift-m": "mod.open:mod-hub",
     "ctrl-shift-s": "mod.open:herdr-stats",
-    "ctrl-shift-enter": "pane.zoom"
+    "ctrl-shift-enter": "pane.zoom",
+    "ctrl-shift-y": "mod.open:cockpit-look"
   },
   "layout:cockpit": {
     "alt-e": "layout.toggle:panel",
