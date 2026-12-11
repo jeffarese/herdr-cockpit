@@ -28,7 +28,9 @@ export default class Look extends View {
     this.groups = [];
     this.status = "Looking for pictures…";
     this.busy = null; // "omarchy" | "add" | null
-    this.writing = null; // the change waiting to be written
+    this.pending = new Map(); // edits belong to the layout that was open at the time
+    this.saving = null;
+    this.saveError = null;
     this.flushing = false;
     this.dragging = false;
     const look = readLook(layout()) ?? { panels: 90, text: 0 };
@@ -54,13 +56,15 @@ export default class Look extends View {
   }
 
   command(name, cx) {
-    const look = readLook(layout());
-    if (!look) return;
+    const current = readLook(layout());
+    if (!current) return;
+    const look = this.preview(current);
     if (name === "more" || name === "less") {
       this.change({ panels: Math.max(0, Math.min(100, look.panels + (name === "more" ? 5 : -5))) }, cx);
     } else if (name === "next" || name === "prev") {
       const keys = [...COLORS.map((c) => "color:" + c.id), ...this.groups.flatMap((g) => g.items.map((i) => "image:" + i.path))];
-      const at = keys.indexOf(look.wallpaper);
+      const index = keys.indexOf(look.wallpaper);
+      const at = index < 0 && name === "prev" ? 0 : index;
       this.change({ wallpaper: keys[(at + (name === "next" ? 1 : keys.length - 1)) % keys.length] }, cx);
     }
   }
@@ -126,23 +130,35 @@ export default class Look extends View {
     return !SHIPPED.includes(this.layoutName());
   }
 
+  preview(look) {
+    const name = this.layoutName();
+    return { ...look, ...(this.saving?.name === name ? this.saving.change : {}), ...this.pending.get(name) };
+  }
+
   // Remember the newest change and write it soon: a slider sends many while it moves.
   change(next, cx) {
     if (!this.editable()) return;
-    this.writing = { ...(this.writing ?? {}), ...next };
+    const name = this.layoutName();
+    this.saveError = null;
+    this.pending.set(name, { ...this.pending.get(name), ...next });
     cx.notify();
     if (this.flushing) return;
     this.flushing = true;
     cx.spawn(async (cx) => {
       try {
-        while (this.writing) {
+        while (this.pending.size) {
           await cx.sleep(90);
-          const change = this.writing;
-          this.writing = null;
-          await this.write(change);
+          const [name, change] = this.pending.entries().next().value;
+          this.pending.delete(name);
+          this.saving = { name, change };
+          try {
+            await this.write(name, change);
+          } catch (e) {
+            this.saveError = `Couldn’t save ${name} · ${e?.message ?? e}`;
+          } finally {
+            this.saving = null;
+          }
         }
-      } catch (e) {
-        notify({ title: "Couldn't change the look", body: String(e?.message ?? e), level: "error" });
       } finally {
         this.flushing = false;
         cx.notify();
@@ -150,8 +166,8 @@ export default class Look extends View {
     });
   }
 
-  async write(change) {
-    const file = [this.home(), "layouts", this.layoutName() + ".json"].join(sep(this.home()));
+  async write(name, change) {
+    const file = [this.home(), "layouts", name + ".json"].join(sep(this.home()));
     let last = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       const raw = await readTextFile(file);
@@ -222,7 +238,7 @@ export default class Look extends View {
   render() {
     const t = theme();
     const look = readLook(layout()) ?? { panels: 90, text: 0, wallpaper: "other", tint: "#0d0d15" };
-    const shown = { ...look, ...(this.writing ?? {}) };
+    const shown = this.preview(look);
     // Follow the file (another Mac, an undo) except while a slider is held.
     if (!this.dragging && !this.flushing) {
       if (Math.round(Number(this.panels.value())) !== look.panels) this.panels.set_value(look.panels);
@@ -279,7 +295,7 @@ export default class Look extends View {
       .items_center()
       .gap(10)
       .child(div().text_size(15).font_semibold().child("Look"))
-      .child(div().flex_1().min_w_0().truncate().text_size(12).text_color(t.dim).child(this.status ?? (this.editable() ? this.layoutName() + " layout" : "")))
+      .child(div().flex_1().min_w_0().truncate().text_size(12).text_color(t.dim).child(this.saveError ?? this.status ?? (this.editable() ? this.layoutName() + " layout" : "")))
       .child(
         h_flex()
           .id("look-close")
